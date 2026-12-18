@@ -1,0 +1,317 @@
+{
+  "AdobeActivation": {
+    "path": "Services/AdobeActivation.list",
+    "type": "RULE-SET",
+    "url": "https://rule-26r.pages.dev/data/_shared/artifacts/AdobeActivation_rules_adf550f17d6ea6b5.list"
+  },
+  "Emby": {
+    "path": "Media/Emby.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Emby_rules_0f60747f7dee9047.list"
+  },
+  "DomesticAI": {
+    "path": "AI/DomesticAI.list",
+    "type": "RULE-SET",
+    "url": "https://raw.githubusercontent.com/ClaraCora/magicrule-backup/refs/heads/data/current/custom/Surge/DomesticAI.list"
+  },
+  "ForeignAI": {
+    "path": "AI/ForeignAI.list",
+    "type": "RULE-SET",
+    "url": "https://raw.githubusercontent.com/ClaraCora/magicrule-backup/refs/heads/data/current/custom/Surge/ForeignAI.list"
+  },
+  "Speedtest": {
+    "path": "Services/Speedtest.list",
+    "type": "RULE-SET",
+    "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Speedtest/Speedtest.list"
+  },
+  "Telegram": {
+    "path": "Social/Telegram.list",
+    "type": "RULE-SET",
+    "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Telegram/Telegram.list"
+  },
+  "Instagram": {
+    "path": "Social/Instagram.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Instagram_rules_7a25b214a1a8549b.list"
+  },
+  "Twitter": {
+    "path": "Social/Twitter.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Twitter_rules_0924ca0971e18745.list"
+  },
+  "Facebook": {
+    "path": "Social/Facebook.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Facebook_rules_d466caed63d7550c.list"
+  },
+  "Discord": {
+    "path": "Social/Discord.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Discord_rules_cab38c2c0b331080.list"
+  },
+  "Reddit": {
+    "path": "Social/Reddit.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Reddit_rules_983861b08fa5afe8.list"
+  },
+  "LinkedIn": {
+    "path": "Social/LinkedIn.list",
+    "type": "RULE-SET",
+    "url": "https://rule-26r.pages.dev/data/_shared/artifacts/LinkedIn_rules_633c4fe769c8a1a3.list"
+  },
+  "Threads": {
+    "path": "Social/Threads.list",
+    "type": "RULE-SET",
+    "url": "https://rule-26r.pages.dev/data/_shared/artifacts/Threads_rules_596e129ebf2b0667.list"
+  },
+  "Snap": {
+    "path": "Social/Snap.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Snap_rules_2ddd895d7799982b.list"
+  },
+  "Pinterest": {
+    "path": "Social/Pinterest.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Pinterest_rules_40f0d10e5508ea21.list"
+  },
+  "Signal": {
+    "path": "Social/Signal.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Signal_rules_5fa0ca1573da43cd.list"
+  },
+  "Whatsapp": {
+    "path": "Social/Whatsapp.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Whatsapp_rules_a176cc536b62182d.list"
+  },
+  "TikTok": {
+    "path": "Social/TikTok.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/TikTok_rules_f1418ba5f368c034.list"
+  },
+  "PayPal": {
+    "path": "Finance/PayPal.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/PayPal_rules_e33777c2ef792abd.list"
+  },
+  "Binance": {
+    "path": "Finance/Binance.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Binance_rules_50609329ecf8b551.list"
+  },
+  "Cryptocurrency": {
+    "path": "Finance/Cryptocurrency.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Cryptocurrency_rules_68269739f2640ae4.list"
+  },
+  "Stripe": {
+    "path": "Finance/Stripe.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Stripe_rules_68e33d257c9a2e79.list"
+  },
+  "Wise": {
+    "path": "Finance/Wise.list",
+    "type": "RULE-SET",
+    "url": "https://rule-26r.pages.dev/data/_shared/artifacts/Wise_rules_2bd2dd93e4d838be.list"
+  },
+  "N26": {
+    "path": "Finance/N26.list",
+    "type": "RULE-SET",
+    "url": "https://rule-26r.pages.dev/data/_shared/artifacts/N26_rules_703dfaaa0c4415c6.list"
+  },
+  "TestFlight": {
+    "path": "Apple/TestFlight.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/TestFlight_rules_4b00736d488539d8.list"
+  },
+  "AppleCDN": {
+    "path": "Apple/AppleCDN.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/AppleCDN_rules_c876833e4f31c752.list"
+  },
+  "Apple": {
+    "path": "Apple/Apple.list",
+    "type": "RULE-SET",
+    "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Apple/Apple_All_No_Resolve.list"
+  },
+  "YouTube": {
+    "path": "Media/YouTube.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/YouTube_rules_329ca26de78c21fe.list"
+  },
+  "Netflix_domain-set": {
+    "path": "Media/Netflix_domain-set.list",
+    "type": "DOMAIN-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Netflix_domain-set_35a885fe40a43c62.list"
+  },
+  "Netflix_rule-set": {
+    "path": "Media/Netflix_rule-set.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Netflix_rule-set_587b3f75896b109d.list"
+  },
+  "Disney": {
+    "path": "Media/Disney.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Disney_rules_2b565301c4989fb0.list"
+  },
+  "Spotify": {
+    "path": "Media/Spotify.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Spotify_rules_f68f1309f01d1ad3.list"
+  },
+  "HBO": {
+    "path": "Media/HBO.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/HBO_rules_969e49342837689c.list"
+  },
+  "GitHub": {
+    "path": "Services/GitHub.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/GitHub_rules_02fb1aed89680882.list"
+  },
+  "Microsoft": {
+    "path": "Services/Microsoft.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Microsoft_rules_7fd3d40967dabeef.list"
+  },
+  "WeChat": {
+    "path": "China/WeChat.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/WeChat_rules_5a1a50742ab40ca3.list"
+  },
+  "DouYin": {
+    "path": "China/DouYin.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/DouYin_rules_b3dc4221b07a0f28.list"
+  },
+  "BiliBili": {
+    "path": "China/BiliBili.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/BiliBili_rules_2465ea6448cc4fe0.list"
+  },
+  "XiaoMi": {
+    "path": "China/XiaoMi.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/XiaoMi_rules_31bc8263af45400b.list"
+  },
+  "KugouKuwo": {
+    "path": "China/KugouKuwo.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/KugouKuwo_rules_0a33e6be6b8d8800.list"
+  },
+  "Tencent_domain-set": {
+    "path": "China/Tencent_domain-set.list",
+    "type": "DOMAIN-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Tencent_domain-set_cce4b3468a92ac83.list"
+  },
+  "Tencent_rule-set": {
+    "path": "China/Tencent_rule-set.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Tencent_rule-set_f7a7373c78b1c5a6.list"
+  },
+  "JingDong": {
+    "path": "China/JingDong.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/JingDong_rules_fd81e3e42c82c2c1.list"
+  },
+  "NetEase": {
+    "path": "China/NetEase.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/NetEase_rules_472bdbafa7693848.list"
+  },
+  "Baidu": {
+    "path": "China/Baidu.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Baidu_rules_a71eeb92ed681877.list"
+  },
+  "Alibaba_domain-set": {
+    "path": "China/Alibaba_domain-set.list",
+    "type": "DOMAIN-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Alibaba_domain-set_f04c701b1fe4d5e9.list"
+  },
+  "Alibaba_rule-set": {
+    "path": "China/Alibaba_rule-set.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Alibaba_rule-set_e41cae6b9d0edf21.list"
+  },
+  "Pinduoduo": {
+    "path": "China/Pinduoduo.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Pinduoduo_rules_015382082e742bf2.list"
+  },
+  "ChinaMobile": {
+    "path": "China/ChinaMobile.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/ChinaMobile_rules_7ef639ca052e31b7.list"
+  },
+  "ChinaTelecom": {
+    "path": "China/ChinaTelecom.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/ChinaTelecom_rules_19341dd30beaf3e2.list"
+  },
+  "ChinaUnicom": {
+    "path": "China/ChinaUnicom.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/ChinaUnicom_rules_ced7d74b7ab21b9c.list"
+  },
+  "ChinaGame": {
+    "path": "Games/ChinaGame.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/ChinaGame_rules_f2b2794467b8111e.list"
+  },
+  "GlobalMedia_domain-set": {
+    "path": "Media/GlobalMedia_domain-set.list",
+    "type": "DOMAIN-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/GlobalMedia_domain-set_55cdeb67ae4bf01d.list"
+  },
+  "GlobalMedia_rule-set": {
+    "path": "Media/GlobalMedia_rule-set.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/GlobalMedia_rule-set_bcb7dff870c40ff2.list"
+  },
+  "GlobalGame": {
+    "path": "Games/GlobalGame.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/GlobalGame_rules_d8c6da812d5e7f0b.list"
+  },
+  "Google_domain-set": {
+    "path": "Services/Google_domain-set.list",
+    "type": "DOMAIN-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Google_domain-set_db8a3b429bbb3398.list"
+  },
+  "Google_rule-set": {
+    "path": "Services/Google_rule-set.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Google_rule-set_071cb6b4c228b0c4.list"
+  },
+  "Cloudflare_domain-set": {
+    "path": "Services/Cloudflare_domain-set.list",
+    "type": "DOMAIN-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Cloudflare_domain-set_52350823a2fe907c.list"
+  },
+  "China_domain-set": {
+    "path": "China/China_domain-set.list",
+    "type": "DOMAIN-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/China_domain-set_beb3d5e7a3bf4d87.list"
+  },
+  "China_rule-set": {
+    "path": "China/China_rule-set.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/China_rule-set_3c04c07feca599c6.list"
+  },
+  "Global_domain-set": {
+    "path": "Services/Global_domain-set.list",
+    "type": "DOMAIN-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Global_domain-set_af2febf0e5256037.list"
+  },
+  "Global_rule-set": {
+    "path": "Services/Global_rule-set.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Global_rule-set_69177369a8b6311b.list"
+  },
+  "ChinaASN": {
+    "path": "China/ChinaASN.list",
+    "type": "RULE-SET",
+    "url": "https://magicrule.pages.dev/data/_shared/artifacts/ChinaASN_rules_4404b37b2d7a7437.list"
+  }
+}

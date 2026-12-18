@@ -1,0 +1,63 @@
+import csv
+import json
+from fnmatch import fnmatchcase
+from pathlib import Path
+
+
+def matches(host, kind, pattern):
+    if kind == 'DOMAIN':
+        return host == pattern
+    if kind == 'DOMAIN-SUFFIX':
+        return host == pattern or host.endswith('.' + pattern)
+    if kind == 'DOMAIN-KEYWORD':
+        return pattern in host
+    if kind == 'DOMAIN-WILDCARD':
+        return fnmatchcase(host, pattern)
+    return False
+
+
+def check_routes(root, sources, files, combined):
+    base = 'https://raw.githubusercontent.com/ClaraCora/rule/main/custom/Surge/'
+    lookups = {base + s['path']: (s['type'], files[n]) for n, s in sources.items()}
+    lookups[base + 'Finance/CryptoCombined.list'] = ('RULE-SET', combined)
+    for name in ('DomesticSupplement', 'FitnessPlus'):
+        lookups[name] = ('RULE-SET', (root / 'Local' / (name + '.list')).read_bytes())
+    expected = json.loads(Path(__file__).with_name('cases.json').read_text())
+    remaining = set(expected)
+    seen = set()
+    with (root / 'Local/PublicRules.inc').open() as f:
+        for kind, value, policy, *_ in csv.reader(f):
+            if kind == 'RULE-SET' and value == 'LAN':
+                continue
+            if kind in ('RULE-SET', 'DOMAIN-SET'):
+                typ, data = lookups[value]
+                if typ != kind or value in seen:
+                    raise ValueError(f'wrong format: {value}')
+                seen.add(value)
+                rules = data.decode('utf-8-sig').splitlines()
+            else:
+                rules = [kind + ',' + value]
+            for rule in rules:
+                rule = rule.strip().lower()
+                if not rule or rule.startswith(('#', ';', '//')):
+                    continue
+                if kind == 'DOMAIN-SET':
+                    test = 'DOMAIN-SUFFIX' if rule.startswith('.') else 'DOMAIN'
+                    pattern = rule.lstrip('.')
+                else:
+                    test, _, pattern = rule.partition(',')
+                    test = test.upper()
+                if not test.startswith('DOMAIN'):
+                    continue
+                for host in tuple(remaining):
+                    if not matches(host, test, pattern):
+                        continue
+                    if expected[host] != policy:
+                        raise ValueError(f'route changed for {host}: {policy}')
+                    remaining.remove(host)
+    if remaining:
+        raise ValueError(f'no matching domain rules for {sorted(remaining)}')
+    local_or_merged = ('Threads', 'TestFlight', 'Binance', 'Cryptocurrency')
+    unused = {base + sources[name]['path'] for name in local_or_merged}
+    if lookups.keys() - seen != unused:
+        raise ValueError('incomplete routing references')
