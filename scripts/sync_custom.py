@@ -9,7 +9,7 @@ from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / 'snapshot/2026-12-18/Surge'
@@ -106,7 +106,8 @@ def validate(name, data, previous):
 
 
 def fetch(url):
-    with urlopen(url, timeout=20) as response:
+    request = Request(url, headers={'User-Agent': 'SurgeRuleSync/1.0 (+https://github.com/ClaraCora/rule)'})
+    with urlopen(request, timeout=20) as response:
         if response.status != 200 or urlsplit(response.url).hostname != urlsplit(url).hostname:
             raise ValueError('unexpected HTTP response')
         data = response.read(LIMIT + 1)
@@ -136,7 +137,7 @@ def refresh(files):
             if current != set(entries(files[name])):
                 files[name] = data
         except (OSError, HTTPException, ValueError, OverflowError) as exc:
-            if isinstance(exc, HTTPError) and exc.code == 429:
+            if isinstance(exc, HTTPError) and exc.code in (401, 403, 429):
                 blocked.add(host)
             failures.append(name)
             print(f'::warning::{name}: {exc}; retaining previous version')

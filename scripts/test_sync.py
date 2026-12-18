@@ -23,16 +23,18 @@ class SyncTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sync.validate('TestFlight', data, previous)
 
-    def test_429(self):
+    def test_host_backoff(self):
         sources = {n: sync.SOURCES[n] for n in ('LinkedIn', 'Threads', 'Speedtest')}
         files = {n: (sync.ARCHIVE / (n + '.list')).read_bytes() for n in sources}
         before = files.copy()
-        responses = [HTTPError('https://example.org', 429, 'limit', {}, None), files['Speedtest']]
-        with patch.object(sync, 'SOURCES', sources), patch.object(sync.time, 'sleep'), \
-                patch.object(sync, 'fetch', side_effect=responses) as fetch, patch('builtins.print'):
-            self.assertEqual(sync.refresh(files), ['LinkedIn', 'Threads'])
-            self.assertEqual(fetch.call_count, 2)
-            self.assertEqual(files, before)
+        for code in (403, 429):
+            error = HTTPError('https://example.org', code, 'unavailable', {}, None)
+            with self.subTest(code=code), patch.object(sync, 'SOURCES', sources), \
+                    patch.object(sync.time, 'sleep'), patch('builtins.print'), \
+                    patch.object(sync, 'fetch', side_effect=[error, files['Speedtest']]) as fetch:
+                self.assertEqual(sync.refresh(files), ['LinkedIn', 'Threads'])
+                self.assertEqual(fetch.call_count, 2)
+                self.assertEqual(files, before)
 
     def test_routes(self):
         files = sync.load()
