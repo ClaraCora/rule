@@ -42,6 +42,24 @@ class SyncTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'route changed'):
             sync.verify(files)
 
+    def test_shared_aws(self):
+        for name, count in (('Netflix_domain-set', 1), ('Disney', 1), ('HBO', 3), ('GlobalMedia_domain-set', 7)):
+            with self.subTest(name=name):
+                original = (sync.ARCHIVE / (name + '.list')).read_bytes()
+                filtered = sync.entries(sync.filter_shared_rules(name, original))
+                self.assertEqual(len(sync.entries(original)) - len(filtered), count)
+                self.assertFalse(any(rule.split(',')[-1].lstrip('.') in sync.SHARED_AWS for rule in filtered))
+                if name in ('HBO', 'GlobalMedia_domain-set'):
+                    self.assertTrue(any('44wilhpljf.execute-api.ap-southeast-1.amazonaws.com' in rule for rule in filtered))
+
+    def test_whatsapp_addresses(self):
+        previous = (sync.ARCHIVE / 'Whatsapp.list').read_bytes()
+        filtered = sync.entries(sync.filter_shared_rules('Whatsapp', previous))
+        self.assertEqual(filtered, [rule for rule in sync.entries(previous) if not rule.startswith('IP-CIDR,')])
+        sources = {**sync.load(), 'Whatsapp': previous}
+        with self.assertRaisesRegex(ValueError, 'unfiltered shared rules'):
+            sync.verify(sources)
+
     def test_finance(self):
         files = {n: (sync.ARCHIVE / (n + '.list')).read_bytes() for n in ('Binance', 'Cryptocurrency')}
         merged = sync.entries(sync.crypto_union(files))

@@ -2,8 +2,8 @@
 # AUTHOR: MagicRule
 # REPO: https://magicrule.pages.dev
 # UPDATED: 2026-11-28 18:21:16
-# DOMAIN: 76
-# DOMAIN-SUFFIX: 1084
+# DOMAIN: 75
+# DOMAIN-SUFFIX: 1078
 
 44wilhpljf.execute-api.ap-southeast-1.amazonaws.com
 aod-dash-uk-live.akamaized.net
@@ -64,7 +64,6 @@ p16-tiktokcdn-com.akamaized.net
 play-edge.itunes.apple.com
 players.brightcove.net
 rthklive2-lh.akamaihd.net
-s3-ap-southeast-1.amazonaws.com
 sonyliveevents-nonssai.akamaized.net
 theater-kktv.cdn.hinet.net
 videos-f.jwpsrv.com
@@ -210,7 +209,6 @@ yt3.ggpht.com
 .cobeuz.fr
 .cobuz.fr
 .cobuzz.fr
-.cognito-identity.us-east-1.amazonaws.com
 .content-ause1-ur-discovery1.uplynk.com
 .content.jwplatform.com
 .control.kochava.com
@@ -387,8 +385,6 @@ yt3.ggpht.com
 .espncdn.com
 .espndotcom.tt.omtrdc.net
 .espnqa.com
-.execute-api.ap-southeast-1.amazonaws.com
-.execute-api.us-east-1.amazonaws.com
 .exhentai.org
 .ext-twitch.tv
 .fast.com
@@ -758,7 +754,6 @@ yt3.ggpht.com
 .mewatch.sg
 .mickey.tv
 .mobile-collector.newrelic.com
-.mobileanalytics.us-east-1.amazonaws.com
 .moov.hk
 .moviesanywhere.com
 .msnbc.com
@@ -964,7 +959,6 @@ yt3.ggpht.com
 .rthk.org.hk
 .s-nbcnews.com
 .s.yimg.jp
-.s3-ap-southeast-1.amazonaws.com
 .sbnation.com
 .scdn.co
 .screens-lab.jp
@@ -1055,7 +1049,6 @@ yt3.ggpht.com
 .universalkids.com
 .uplynk.com
 .urduvoa.com
-.us-west-2.amazonaws.com
 .usanetwork.com
 .v.smtcdns.com
 .v.smtcdns.net

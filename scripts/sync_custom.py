@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import time
+from collections import Counter
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
@@ -19,6 +20,15 @@ SOURCES = json.loads((CUSTOM / 'sources.json').read_text())
 COMBINED = OUTPUT / 'Finance/CryptoCombined.list'
 GEO = {'Cloudflare_domain-set': 'cloudflare', 'Cryptocurrency': 'category-cryptocurrency'}
 GEO_BASE = 'https://raw.githubusercontent.com/666OS/rules/geo/site/'
+MEDIA_AWS = {'Netflix_domain-set', 'Netflix_rule-set', 'Disney', 'HBO', 'GlobalMedia_domain-set', 'GlobalMedia_rule-set'}
+SHARED_AWS = {
+    'us-west-2.amazonaws.com',
+    'execute-api.us-east-1.amazonaws.com',
+    'execute-api.ap-southeast-1.amazonaws.com',
+    's3-ap-southeast-1.amazonaws.com',
+    'cognito-identity.us-east-1.amazonaws.com',
+    'mobileanalytics.us-east-1.amazonaws.com',
+}
 DOMAIN = re.compile(r'[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*')
 LIMIT = 2_000_000
 
@@ -51,6 +61,47 @@ def crypto_union(files):
     return render('CryptoCombined', 'Binance.list + Cryptocurrency.list', list(dict.fromkeys(rules)))
 
 
+def declared_total(text, rules):
+    total = re.search(r'^# TOTAL: (\d+)\s*$', text, re.M)
+    if total and int(total[1]) != len(rules):
+        raise ValueError('incomplete file')
+
+
+def filter_shared_rules(name, data):
+    if name != 'Whatsapp' and name not in MEDIA_AWS:
+        return data
+    rules = entries(data)
+    if name == 'Whatsapp':
+        excluded = {rule for rule in rules if rule.upper().startswith(('IP-CIDR,', 'IP-CIDR6,', 'IP-ASN,'))}
+    elif SOURCES[name]['type'] == 'DOMAIN-SET':
+        excluded = {rule for rule in rules if rule.lstrip('.').lower() in SHARED_AWS}
+    else:
+        excluded = {rule for rule in rules if rule.upper().startswith(('DOMAIN,', 'DOMAIN-SUFFIX,'))
+                    and rule.split(',')[1].lower() in SHARED_AWS}
+    if not excluded:
+        return data
+
+    text = data.decode('utf-8-sig')
+    declared_total(text, rules)
+    if SOURCES[name]['type'] == 'DOMAIN-SET':
+        counts = Counter('DOMAIN-SUFFIX' if rule.startswith('.') else 'DOMAIN' for rule in rules if rule not in excluded)
+    else:
+        counts = Counter(rule.split(',', 1)[0] for rule in rules if rule not in excluded)
+    counts['TOTAL'] = sum(counts.values())
+    metadata = re.compile(r'^# (TOTAL|DOMAIN(?:-SUFFIX)?|IP-CIDR6?|IP-ASN): \d+$')
+    output = []
+    for line in text.splitlines():
+        if line.strip() in excluded:
+            continue
+        count = metadata.fullmatch(line)
+        if count:
+            if counts[count[1]]:
+                output.append(f'# {count[1]}: {counts[count[1]]}')
+            continue
+        output.append(line)
+    return ('\n'.join(output) + '\n').encode()
+
+
 def validate(name, data, previous):
     text = data.decode('utf-8-sig')
     category = name.split('_')[0]
@@ -59,9 +110,7 @@ def validate(name, data, previous):
     if re.search(r'[\x00-\x08\x0b\x0c\x0e-\x1f]|^\s*\[|^\s*#!|<html|/Users/|-----BEGIN', text, re.M | re.I):
         raise ValueError('unexpected file format')
     rules = entries(data)
-    total = re.search(r'^# TOTAL: (\d+)\s*$', text, re.M)
-    if total and int(total[1]) != len(rules):
-        raise ValueError('incomplete file')
+    declared_total(text, rules)
     old = set(entries(previous))
     now = set(rules)
     if not now or len(now) != len(rules) or len(now ^ old) > max(3, len(old) // 5):
@@ -133,6 +182,7 @@ def refresh(files):
             data = fetch(url)
             if name in GEO:
                 data = convert_geo(name, data)
+            data = filter_shared_rules(name, data)
             current = validate(name, data, files[name])
             if current != set(entries(files[name])):
                 files[name] = data
@@ -153,6 +203,8 @@ def verify(files):
     if set(files) != {p.stem for p in ARCHIVE.glob('*.list')}:
         raise ValueError('incomplete source catalog')
     for name, data in files.items():
+        if data != filter_shared_rules(name, data):
+            raise ValueError(f'unfiltered shared rules: {name}')
         validate(name, data, data)
     check_routes(CUSTOM, SOURCES, files, crypto_union(files))
 
