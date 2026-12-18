@@ -78,6 +78,10 @@ def filter_shared_rules(name, data):
     else:
         excluded = {rule for rule in rules if rule.upper().startswith(('DOMAIN,', 'DOMAIN-SUFFIX,'))
                     and rule.split(',')[1].lower() in SHARED_AWS}
+    if name == 'Netflix_rule-set':
+        # AWS 将该地址单独列为 ROUTE53_RESOLVER。
+        excluded.update(rule for rule in rules if rule.startswith('IP-CIDR,')
+                        and rule.split(',')[1] in ('34.226.106.180', '34.226.106.180/32'))
     if not excluded:
         return data
 

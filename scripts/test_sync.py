@@ -60,6 +60,18 @@ class SyncTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unfiltered shared rules'):
             sync.verify(sources)
 
+    def test_netflix_resolver_address(self):
+        name = 'Netflix_rule-set'
+        previous = (sync.ARCHIVE / (name + '.list')).read_bytes()
+        rule = 'IP-CIDR,34.226.106.180/32,no-resolve'
+        expected = sync.entries(previous)
+        expected.remove(rule)
+        filtered = sync.filter_shared_rules(name, previous)
+        self.assertEqual(sync.entries(filtered), expected)
+        self.assertEqual(sync.filter_shared_rules(name, filtered), filtered)
+        with self.assertRaisesRegex(ValueError, 'unfiltered shared rules'):
+            sync.verify({**sync.load(), name: previous})
+
     def test_finance(self):
         files = {n: (sync.ARCHIVE / (n + '.list')).read_bytes() for n in ('Binance', 'Cryptocurrency')}
         merged = sync.entries(sync.crypto_union(files))
