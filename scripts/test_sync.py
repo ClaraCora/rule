@@ -133,19 +133,69 @@ class SyncTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     sync.apply_overrides(set(), path, 'https://example.org/different')
 
-    def test_preserve_replacement(self):
-        name = 'Threads'
-        source = {name: sync.SOURCES[name]}
-        published = (sync.ARCHIVE / (name + '.list')).read_bytes()
-        files = {name: published}
-        with patch.object(sync, 'fetch', return_value=b'+.threads.com\n+.threads.example\n'), \
-                patch('builtins.print') as print_status:
-            self.assertEqual(sync.refresh(files, source), [])
-            self.assertEqual(files[name], published)
-            self.assertTrue(any('upstream +1/-1' in c.args[0] for c in print_status.call_args_list))
-        with patch.object(sync, 'fetch', return_value=b'<html>'), patch('builtins.print'):
-            self.assertEqual(sync.refresh(files, source), [name])
-            self.assertEqual(files[name], published)
+    def test_automatic_updates(self):
+        names = ('AdobeActivation', 'Emby', 'Instagram', 'Twitter', 'Facebook',
+                 'Discord', 'Reddit', 'LinkedIn', 'Threads', 'Snap')
+        for name in names:
+            with self.subTest(name=name), patch('builtins.print'):
+                spec = sync.SOURCES[name]
+                original = (sync.ARCHIVE / (name + '.list')).read_bytes()
+                files = {name: original}
+                rules = set(sync.entries(original))
+                upstream = rules.copy()
+                if 'overrides' in spec:
+                    for change in sync.entries((sync.CUSTOM / spec['overrides']).read_bytes()):
+                        if change.startswith('+'):
+                            upstream.remove(change[1:])
+                        else:
+                            upstream.add(change[1:])
+                addition = ('DOMAIN,new.adobe.com' if name == 'AdobeActivation'
+                            else 'DOMAIN-SUFFIX,service.example')
+                base = self.upstream_data(name, spec, upstream)
+                changed = self.upstream_data(name, spec, upstream | {addition})
+                with patch.object(sync, 'fetch', side_effect=[base, changed, changed, base]) as fetch:
+                    self.assertEqual(sync.refresh(files, {name: spec}), [])
+                    self.assertEqual(files[name], original)
+                    self.assertEqual(sync.refresh(files, {name: spec}), [])
+                    self.assertEqual(set(sync.entries(files[name])), rules | {addition})
+                    updated = files[name]
+                    self.assertEqual(sync.refresh(files, {name: spec}), [])
+                    self.assertEqual(files[name], updated)
+                    self.assertEqual(sync.refresh(files, {name: spec}), [])
+                    self.assertEqual(sync.entries(files[name]), sync.entries(original))
+                    self.assertEqual(fetch.call_count, 4)
+
+    @staticmethod
+    def upstream_data(name, spec, rules):
+        if spec['format'] == 'geo':
+            return '\n'.join(r.replace('DOMAIN-SUFFIX,', '+.') for r in sorted(rules)).encode()
+        return sync.render(name, spec['url'], sorted(rules), None)
+
+    def test_restricted_upstreams(self):
+        for name in ('AdobeActivation', 'Facebook', 'Twitter', 'Instagram', 'Emby'):
+            with self.subTest(name=name):
+                spec = sync.SOURCES[name]
+                original = sync.entries((sync.ARCHIVE / (name + '.list')).read_bytes())
+                valid = 'DOMAIN,new.adobe.io' if name == 'AdobeActivation' else 'DOMAIN-SUFFIX,service.example'
+                incoming = {valid, 'IP-CIDR,192.0.2.0/24,no-resolve', 'IP-ASN,64500,no-resolve',
+                            'DOMAIN-KEYWORD,unexpected', 'USER-AGENT,Any*'}
+                if name == 'AdobeActivation':
+                    incoming.update({'DOMAIN,shared.notadobe.com', 'DOMAIN,example.net', 'DOMAIN-SUFFIX,adobe.io'})
+                data = self.upstream_data(name, spec, incoming)
+                self.assertEqual(sync.project(name, spec, data, original), {valid})
+
+    def test_threads_routing(self):
+        files = sync.load()
+        spec = sync.SOURCES['Threads']
+        with patch.object(sync, 'fetch', return_value=b'+.threads.com\n+.threads.example\n'), patch('builtins.print'):
+            self.assertEqual(sync.refresh(files, {'Threads': spec}), [])
+        with self.assertRaisesRegex(ValueError, 'www.threads.net'):
+            sync.verify(files)
+        previous = files.copy()
+        for bad in (b'<html>', b'+.threads.com\n'):
+            with patch.object(sync, 'fetch', return_value=bad), patch('builtins.print'):
+                self.assertEqual(sync.refresh(files, {'Threads': spec}), ['Threads'])
+                self.assertEqual(files, previous)
 
     def test_routes(self):
         files = sync.load()

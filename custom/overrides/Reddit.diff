@@ -1,0 +1,3 @@
+# https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.list
++DOMAIN-SUFFIX,reddituploads.com.cdn-cf.behance.net
++DOMAIN-SUFFIX,reddituploads.com.cdn-cf.dropbox.com

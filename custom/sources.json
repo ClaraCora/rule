@@ -3,13 +3,22 @@
     "path": "Services/AdobeActivation.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/AdobeActivation/AdobeActivation.list",
-    "preserve_rules": true
+    "format": "surge",
+    "exact_domain_zones": [
+      "adobe.com",
+      "adobe.net",
+      "adobe.io",
+      "adobestats.io",
+      "adobelogin.com"
+    ],
+    "overrides": "overrides/AdobeActivation.diff"
   },
   "Emby": {
     "path": "Media/Emby.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/666OS/rules/release/surge/Emby.txt",
-    "preserve_rules": true
+    "format": "surge",
+    "overrides": "overrides/Emby.diff"
   },
   "DomesticAI": {
     "path": "AI/DomesticAI.list",
@@ -35,51 +44,67 @@
     "path": "Social/Instagram.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/666OS/rules/release/surge/Instagram.txt",
-    "preserve_rules": true
+    "format": "surge",
+    "sync_kinds": [
+      "DOMAIN",
+      "DOMAIN-SUFFIX"
+    ],
+    "overrides": "overrides/Instagram.diff"
   },
   "Twitter": {
     "path": "Social/Twitter.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/666OS/rules/release/surge/Twitter.txt",
-    "preserve_rules": true
+    "format": "surge",
+    "sync_kinds": [
+      "DOMAIN",
+      "DOMAIN-SUFFIX"
+    ],
+    "overrides": "overrides/Twitter.diff"
   },
   "Facebook": {
     "path": "Social/Facebook.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/666OS/rules/release/surge/Facebook.txt",
-    "preserve_rules": true
+    "format": "surge",
+    "sync_kinds": [
+      "DOMAIN",
+      "DOMAIN-SUFFIX"
+    ],
+    "overrides": "overrides/Facebook.diff"
   },
   "Discord": {
     "path": "Social/Discord.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Discord/Discord.list",
-    "preserve_rules": true
+    "format": "surge",
+    "overrides": "overrides/Discord.diff"
   },
   "Reddit": {
     "path": "Social/Reddit.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.list",
     "format": "geo",
-    "preserve_rules": true
+    "overrides": "overrides/Reddit.diff"
   },
   "LinkedIn": {
     "path": "Social/LinkedIn.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/LinkedIn/LinkedIn.list",
-    "preserve_rules": true
+    "format": "surge"
   },
   "Threads": {
     "path": "Social/Threads.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/threads.list",
-    "format": "geo",
-    "preserve_rules": true
+    "format": "geo"
   },
   "Snap": {
     "path": "Social/Snap.list",
     "type": "RULE-SET",
     "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Snap/Snap.list",
-    "preserve_rules": true
+    "format": "surge",
+    "overrides": "overrides/Snap.diff"
   },
   "Pinterest": {
     "path": "Social/Pinterest.list",

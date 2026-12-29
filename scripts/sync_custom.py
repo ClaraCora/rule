@@ -21,7 +21,7 @@ CUSTOM = ROOT / 'custom'
 OUTPUT = CUSTOM / 'Surge'
 SOURCES = json.loads((CUSTOM / 'sources.json').read_text())
 COMBINED = OUTPUT / 'Finance/CryptoCombined.list'
-MEDIA_AWS = {'Netflix_domain-set', 'Netflix_rule-set', 'Disney', 'HBO', 'GlobalMedia_domain-set', 'GlobalMedia_rule-set'}
+MEDIA_AWS = {'Emby', 'Netflix_domain-set', 'Netflix_rule-set', 'Disney', 'HBO', 'GlobalMedia_domain-set', 'GlobalMedia_rule-set'}
 SHARED_AWS = {
     'us-west-2.amazonaws.com',
     'execute-api.us-east-1.amazonaws.com',
@@ -97,6 +97,18 @@ def filter_shared_rules(name, data):
     return ('\n'.join(output) + '\n').encode()
 
 
+def valid_size(name, old, now):
+    if len(old) * 0.9 <= len(now) <= len(old) * 1.25:
+        return True
+    delta = now ^ old
+    if len(delta) != 1 or not next(iter(delta)).startswith(('DOMAIN,', 'DOMAIN-SUFFIX,')):
+        return False
+    if old < now:
+        return len(old) < 4
+    # 小表撤销单条新增时，允许完整恢复已校验的初始域名表。
+    return len(old) < 10 and now == set(entries((ARCHIVE / (name + '.list')).read_bytes()))
+
+
 def validate(name, data, previous):
     text = data.decode('utf-8-sig')
     category = name.split('_')[0]
@@ -110,9 +122,7 @@ def validate(name, data, previous):
     now = set(rules)
     if not now or len(now) != len(rules) or len(now ^ old) > max(3, len(old) // 5):
         raise ValueError('empty, duplicate or excessive changes')
-    small_addition = len(old) < 4 and old < now and len(now - old) == 1 and all(
-        line.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,')) for line in now - old)
-    if len(now) < len(old) * 0.9 or (len(now) > len(old) * 1.25 and not small_addition):
+    if not valid_size(name, old, now):
         raise ValueError('unexpected size change')
     tag = 'UPSTREAM-UPDATED' if 'format' in SOURCES[name] else 'UPDATED'
     stamp = re.compile(r'^# ' + tag + r': (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', re.M)
@@ -168,17 +178,6 @@ def fetch(url):
 
 def load():
     return {k: (OUTPUT / spec['path']).read_bytes() for k, spec in SOURCES.items()}
-
-
-def check_preserved(name, candidate, previous):
-    validate(name, candidate, candidate)
-    incoming, published = entries(candidate), entries(previous)
-    if incoming == published:
-        print(f'{name}: upstream matches current rules')
-        return
-    added = set(incoming) - set(published)
-    removed = set(published) - set(incoming)
-    print(f'::notice::{name}: upstream +{len(added)}/-{len(removed)}; retaining published rules')
 
 
 def retry_delay(error):
@@ -246,9 +245,6 @@ def refresh(files, sources):
         spec = sources[name]
         try:
             data = candidate(name, spec, raw, files[name])
-            if spec.get('preserve_rules'):
-                check_preserved(name, data, files[name])
-                continue
             current = validate(name, data, files[name])
             old = set(entries(files[name]))
             if current != old:
@@ -279,17 +275,10 @@ def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--update', action='store_true')
-    mode.add_argument('--check-replacements', action='store_true')
-    mode.add_argument('--check-upstreams', action='store_true')
+    mode.add_argument('--check-upstreams', '--check-replacements', action='store_true')
     args = parser.parse_args()
     files = load()
     verify(files)
-    if args.check_replacements:
-        sources = {name: spec for name, spec in SOURCES.items() if spec.get('preserve_rules')}
-        if not sources or refresh(files, sources):
-            sys.exit('Replacement source check failed')
-        print(f'Checked {len(sources)} replacement sources')
-        return
     if not args.update and not args.check_upstreams:
         if COMBINED.read_bytes() != crypto_union(files):
             sys.exit('CryptoCombined is stale')

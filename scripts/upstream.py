@@ -32,11 +32,14 @@ def geo_rules(lines, domain_set):
             yield ('DOMAIN-SUFFIX,' if suffix else 'DOMAIN,') + host
 
 
-def surge_rules(lines, domain_set, kinds):
+def surge_rules(lines, domain_set, kinds, zones):
+    suffixes = tuple('.' + zone for zone in zones)
     for line in lines:
         kind, _, value = line.partition(',')
         if kind not in SURGE_KINDS or not value:
             raise ValueError('unexpected Surge entry')
+        if zones and (kind != 'DOMAIN' or not (value.lower() in zones or value.lower().endswith(suffixes))):
+            continue
         if domain_set and kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
             yield ('.' if kind == 'DOMAIN-SUFFIX' else '') + value
         elif not domain_set and kind in kinds:
@@ -58,7 +61,9 @@ def project(name, spec, data, previous):
         if text.partition('\n')[0].rstrip('\r') != '# NAME: ' + category or not re.search(r'^# TOTAL: \d+\s*$', text, re.M):
             raise ValueError('unexpected Surge header')
         kinds = {rule.partition(',')[0] for rule in previous} if not domain_set else set()
-        rules = list(surge_rules(lines, domain_set, kinds))
+        if 'sync_kinds' in spec:
+            kinds.intersection_update(spec['sync_kinds'])
+        rules = list(surge_rules(lines, domain_set, kinds, spec.get('exact_domain_zones', ())))
     elif fmt == 'cidr':
         rules = []
         for value in lines:

@@ -1,0 +1,4 @@
+# https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Snap/Snap.list
++DOMAIN,impala-media-production.s3.amazonaws.com
++DOMAIN-SUFFIX,sc-gw.com
++DOMAIN-SUFFIX,sc-static.net

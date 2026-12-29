@@ -70,7 +70,7 @@ def check_routes(root, sources, files, combined):
                     remaining.remove(host)
     if remaining:
         raise ValueError(f'no matching rules for {sorted(remaining)}')
-    local_or_merged = ('Threads', 'TestFlight', 'Binance', 'Cryptocurrency')
+    local_or_merged = ('TestFlight', 'Binance', 'Cryptocurrency')
     unused = {base + sources[name]['path'] for name in local_or_merged}
     if lookups.keys() - seen != unused:
         raise ValueError('incomplete routing references')
