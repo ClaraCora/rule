@@ -264,6 +264,11 @@ def verify(files):
     from check_routes import check_routes
     if set(files) != {p.stem for p in ARCHIVE.glob('*.list')}:
         raise ValueError('incomplete source catalog')
+    paths = {OUTPUT / spec['path'] for spec in SOURCES.values()} | {COMBINED}
+    if len(paths) != len(SOURCES) + 1:
+        raise ValueError('duplicate publication path')
+    if paths != set(OUTPUT.rglob('*.list')):
+        raise ValueError('publication files differ from source catalog')
     for name, data in files.items():
         if data != filter_shared_rules(name, data):
             raise ValueError(f'unfiltered shared rules: {name}')

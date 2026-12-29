@@ -203,6 +203,18 @@ class SyncTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'route changed'):
             sync.verify(files)
 
+    def test_duplicate_publication_path(self):
+        files = sync.load()
+        with patch.dict(sync.SOURCES['TestFlight'], path=sync.SOURCES['Apple']['path']):
+            with self.assertRaisesRegex(ValueError, 'duplicate publication path'):
+                sync.verify(files)
+
+    def test_testflight_precedes_apple(self):
+        files = sync.load()
+        files['TestFlight'] = b'# NAME: TestFlight\nDOMAIN,testflight.apple.com\n'
+        with self.assertRaisesRegex(ValueError, 'route changed for beta-testflight'):
+            sync.verify(files)
+
     def test_resolver_subnet(self):
         files = sync.load()
         files['Netflix_rule-set'] += b'\nIP-CIDR,34.226.106.0/24,no-resolve\n'

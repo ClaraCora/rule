@@ -19,7 +19,8 @@ def matches(host, kind, pattern):
 
 def check_routes(root, sources, files, combined):
     base = 'https://raw.githubusercontent.com/ClaraCora/rule/main/custom/Surge/'
-    lookups = {base + s['path']: (s['type'], files[n]) for n, s in sources.items()}
+    lookups = {base + s['path']: (s['type'], files[n]) for n, s in sources.items()
+               if n not in ('Binance', 'Cryptocurrency')}
     lookups[base + 'Finance/CryptoCombined.list'] = ('RULE-SET', combined)
     for name in ('DomesticSupplement', 'FitnessPlus'):
         lookups[name] = ('RULE-SET', (root / 'Local' / (name + '.list')).read_bytes())
@@ -31,19 +32,22 @@ def check_routes(root, sources, files, combined):
             addresses[host] = ipaddress.ip_address(host)
         except ValueError:
             continue
-    seen = set()
     with (root / 'Local/PublicRules.inc').open() as f:
-        for kind, value, policy, *_ in csv.reader(f):
+        reader = csv.reader(f)
+        for kind, value, policy, *_ in reader:
             if kind == 'FINAL':
+                if any(reader):
+                    raise ValueError('unreachable rules after FINAL')
                 remaining = {host for host in remaining if expected[host] != value}
                 break
             if kind == 'RULE-SET' and value == 'LAN':
                 continue
             if kind in ('RULE-SET', 'DOMAIN-SET'):
-                typ, data = lookups[value]
-                if typ != kind or value in seen:
+                if value not in lookups:
+                    raise ValueError(f'unknown or duplicate routing reference: {value}')
+                typ, data = lookups.pop(value)
+                if typ != kind:
                     raise ValueError(f'wrong format: {value}')
-                seen.add(value)
                 rules = data.decode('utf-8-sig').splitlines()
             else:
                 rules = [kind + ',' + value]
@@ -70,7 +74,5 @@ def check_routes(root, sources, files, combined):
                     remaining.remove(host)
     if remaining:
         raise ValueError(f'no matching rules for {sorted(remaining)}')
-    local_or_merged = ('TestFlight', 'Binance', 'Cryptocurrency')
-    unused = {base + sources[name]['path'] for name in local_or_merged}
-    if lookups.keys() - seen != unused:
-        raise ValueError('incomplete routing references')
+    if lookups:
+        raise ValueError(f'missing routing references: {sorted(lookups)}')
