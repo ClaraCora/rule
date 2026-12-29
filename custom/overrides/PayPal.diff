@@ -1,0 +1,4 @@
+# https://raw.githubusercontent.com/666OS/rules/geo/site/paypal.txt
++DOMAIN-KEYWORD,paypal
++DOMAIN-SUFFIX,venmo.s3.amazonaws.com
++USER-AGENT,PayPal*

@@ -8,13 +8,12 @@ import sync_custom as sync
 class SyncTests(unittest.TestCase):
     def test_geo(self):
         data = b'client.example.org\n+.example.net\n'
-        url = 'https://example.org/geo.txt'
-        self.assertEqual(sync.entries(sync.convert_geo('Cryptocurrency', data, url)),
-                         ['DOMAIN,client.example.org', 'DOMAIN-SUFFIX,example.net'])
-        self.assertEqual(sync.entries(sync.convert_geo('Cloudflare_domain-set', data, url)),
-                         ['.example.net', 'client.example.org'])
+        self.assertEqual(sync.project('Cryptocurrency', sync.SOURCES['Cryptocurrency'], data, []),
+                         {'DOMAIN,client.example.org', 'DOMAIN-SUFFIX,example.net'})
+        self.assertEqual(sync.project('Cloudflare_domain-set', sync.SOURCES['Cloudflare_domain-set'], data, []),
+                         {'.example.net', 'client.example.org'})
         with self.assertRaises(ValueError):
-            sync.convert_geo('Cryptocurrency', b'regex:.*', url)
+            sync.project('Cryptocurrency', sync.SOURCES['Cryptocurrency'], b'regex:.*', [])
 
     def test_reject_invalid(self):
         previous = (sync.ARCHIVE / 'TestFlight.list').read_bytes()
@@ -39,6 +38,101 @@ class SyncTests(unittest.TestCase):
                 self.assertEqual(fetch.call_count, 2)
                 self.assertEqual(files, before)
 
+    def test_retry_after(self):
+        url = sync.SOURCES['Wise']['url']
+        short = HTTPError(url, 429, 'wait', {'Retry-After': '5'}, None)
+        long = HTTPError(url, 429, 'wait', {'Retry-After': '180'}, None)
+        with patch.object(sync.time, 'sleep') as sleep, \
+                patch.object(sync, 'fetch', side_effect=[short, b'ok', long]) as fetch:
+            self.assertEqual(sync.download(url), b'ok')
+            with self.assertRaises(HTTPError):
+                sync.download(url)
+            sleep.assert_called_once_with(5)
+            self.assertEqual(fetch.call_count, 3)
+
+    def test_repo_failure_does_not_block_other_repositories(self):
+        sources = {n: sync.SOURCES[n] for n in ('Wise', 'N26', 'Speedtest')}
+        files = {n: (sync.ARCHIVE / (n + '.list')).read_bytes() for n in sources}
+        error = HTTPError(sources['Wise']['url'], 403, 'forbidden', {}, None)
+        with patch('builtins.print'), patch.object(sync, 'fetch', side_effect=[error, files['Speedtest']]) as fetch:
+            self.assertEqual(sync.refresh(files, sources), ['Wise', 'N26'])
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_split_once(self):
+        domain, other = 'Tencent_domain-set', 'Tencent_rule-set'
+        sources = {n: dict(sync.SOURCES[n]) for n in (domain, other)}
+        for spec in sources.values():
+            spec.pop('overrides')
+        files = {domain: b'# NAME: Tencent\n.example.org\n',
+                 other: b'# NAME: Tencent\nIP-CIDR,192.0.2.0/24,no-resolve\n'}
+        raw = b'# NAME: Tencent\n# TOTAL: 2\nDOMAIN-SUFFIX,example.org\nIP-CIDR,192.0.2.0/24,no-resolve\n'
+        before = files.copy()
+        with patch('builtins.print'), patch.object(sync, 'fetch', return_value=raw) as fetch:
+            self.assertEqual(sync.refresh(files, sources), [])
+            fetch.assert_called_once_with(sources[domain]['url'])
+        with patch('builtins.print'), patch.object(sync, 'fetch', return_value=raw.replace(b'TOTAL: 2', b'TOTAL: 3')):
+            self.assertEqual(sync.refresh(files, sources), [domain, other])
+        self.assertEqual(files, before)
+
+    def test_migration_delta(self):
+        name = 'Binance'
+        source = {name: sync.SOURCES[name]}
+        original = (sync.ARCHIVE / 'Binance.list').read_bytes()
+        files = {name: original}
+        local = {'DOMAIN-SUFFIX,' + s for s in ('appsflayer.com', 'bnappzh.co', 'bnbzh.ac')}
+        base = set(sync.entries(original)) - local
+        base.add('DOMAIN-SUFFIX,binancefuture.com')
+        raw = '\n'.join(r.replace('DOMAIN-SUFFIX,', '+.').replace('DOMAIN,', '') for r in sorted(base)).encode()
+        changed = raw.replace(b'+.binance.cc\n', b'+.new.example.org\n')
+        with patch('builtins.print'), patch.object(sync, 'fetch', side_effect=[raw, changed, changed, raw]):
+            self.assertEqual(sync.refresh(files, source), [])
+            self.assertEqual(files[name], original)
+            self.assertEqual(sync.refresh(files, source), [])
+            updated = files[name]
+            expected = set(sync.entries(original)) - {'DOMAIN-SUFFIX,binance.cc'} | {'DOMAIN-SUFFIX,new.example.org'}
+            self.assertEqual(set(sync.entries(updated)), expected)
+            self.assertEqual(sync.refresh(files, source), [])
+            self.assertEqual(files[name], updated)
+            self.assertEqual(sync.refresh(files, source), [])
+            self.assertEqual(set(sync.entries(files[name])), set(sync.entries(original)))
+
+    def test_small_list_and_untrusted_changes(self):
+        name = 'Wise'
+        files = {name: (sync.ARCHIVE / 'Wise.list').read_bytes()}
+        source = {name: sync.SOURCES[name]}
+        raw = b'+.wise.com\n+.transferwise.com\n+.wise.example\n'
+        with patch('builtins.print'), patch.object(sync, 'fetch', side_effect=[raw, raw + b'+.net\n', b'+.one.example\n']):
+            self.assertEqual(sync.refresh(files, source), [])
+            self.assertIn(b'DOMAIN-SUFFIX,wise.example', files[name])
+            before = files.copy()
+            self.assertEqual(sync.refresh(files, source), [name])
+            self.assertEqual(sync.refresh(files, source), [name])
+            self.assertEqual(files, before)
+
+    def test_other_formats(self):
+        samples = [
+            ('ChinaASN', b'4134\n', {'IP-ASN,4134,no-resolve'}),
+            ('China_rule-set', b'192.0.2.0/24\n2001:db8::/32\n', {'IP-CIDR,192.0.2.0/24,no-resolve'}),
+            ('AppleCDN', b'server=/swcdn.apple.com/114.114.114.114\n', {'DOMAIN,swcdn.apple.com'}),
+        ]
+        for name, raw, expected in samples:
+            with self.subTest(name=name):
+                spec = sync.SOURCES[name]
+                self.assertEqual(sync.project(name, spec, raw, []), expected)
+                with self.assertRaises(ValueError):
+                    sync.project(name, spec, raw + b'FINAL,DIRECT\n', [])
+
+    def test_overrides_bound_to_upstream(self):
+        for name, spec in sync.SOURCES.items():
+            with self.subTest(name=name):
+                self.assertNotIn('.pages.dev/', spec['url'])
+                if 'overrides' not in spec:
+                    continue
+                path = sync.CUSTOM / spec['overrides']
+                sync.apply_overrides(set(), path, spec['url'])
+                with self.assertRaises(ValueError):
+                    sync.apply_overrides(set(), path, 'https://example.org/different')
+
     def test_preserve_replacement(self):
         name = 'Threads'
         source = {name: sync.SOURCES[name]}
@@ -48,7 +142,7 @@ class SyncTests(unittest.TestCase):
                 patch('builtins.print') as print_status:
             self.assertEqual(sync.refresh(files, source), [])
             self.assertEqual(files[name], published)
-            self.assertIn('upstream +1/-1', print_status.call_args.args[0])
+            self.assertTrue(any('upstream +1/-1' in c.args[0] for c in print_status.call_args_list))
         with patch.object(sync, 'fetch', return_value=b'<html>'), patch('builtins.print'):
             self.assertEqual(sync.refresh(files, source), [name])
             self.assertEqual(files[name], published)
@@ -57,6 +151,12 @@ class SyncTests(unittest.TestCase):
         files = sync.load()
         files['ForeignAI'] += b'\nDOMAIN-SUFFIX,sentry.io\n'
         with self.assertRaisesRegex(ValueError, 'route changed'):
+            sync.verify(files)
+
+    def test_resolver_subnet(self):
+        files = sync.load()
+        files['Netflix_rule-set'] += b'\nIP-CIDR,34.226.106.0/24,no-resolve\n'
+        with self.assertRaisesRegex(ValueError, 'route changed for 34.226.106.180'):
             sync.verify(files)
 
     def test_shared_aws(self):

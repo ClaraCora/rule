@@ -5,12 +5,15 @@ import os
 import re
 import sys
 import time
-from collections import Counter
+from collections import Counter, defaultdict
+from email.utils import parsedate_to_datetime
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+
+from upstream import DOMAIN, UNSAFE, apply_overrides, declared_total, entries, project
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / 'snapshot/2026-12-18/Surge'
@@ -18,8 +21,6 @@ CUSTOM = ROOT / 'custom'
 OUTPUT = CUSTOM / 'Surge'
 SOURCES = json.loads((CUSTOM / 'sources.json').read_text())
 COMBINED = OUTPUT / 'Finance/CryptoCombined.list'
-GEO = {'Cloudflare_domain-set': 'cloudflare', 'Cryptocurrency': 'category-cryptocurrency'}
-GEO_BASE = 'https://raw.githubusercontent.com/666OS/rules/geo/site/'
 MEDIA_AWS = {'Netflix_domain-set', 'Netflix_rule-set', 'Disney', 'HBO', 'GlobalMedia_domain-set', 'GlobalMedia_rule-set'}
 SHARED_AWS = {
     'us-west-2.amazonaws.com',
@@ -29,42 +30,32 @@ SHARED_AWS = {
     'cognito-identity.us-east-1.amazonaws.com',
     'mobileanalytics.us-east-1.amazonaws.com',
 }
-DOMAIN = re.compile(r'[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*')
 LIMIT = 2_000_000
 
 
-def entries(data):
-    text = data.decode('utf-8-sig')
-    return [s.strip() for s in text.splitlines() if s.strip() and not s.lstrip().startswith(('#', ';', '//'))]
+def render(name, source, lines, updated):
+    header = [f'# NAME: {name}', f'# SOURCE: {source}']
+    if updated:
+        header.append(f'# UPSTREAM-UPDATED: {updated}')
+    return ('\n'.join([*header, f'# TOTAL: {len(lines)}', *lines]) + '\n').encode()
 
 
-def render(name, source, lines):
-    return ('\n'.join([f'# NAME: {name}', f'# SOURCE: {source}', f'# TOTAL: {len(lines)}', *lines]) + '\n').encode()
-
-
-def convert_geo(name, data, url):
-    result = []
-    for value in entries(data):
-        suffix = value.startswith('+.')
-        host = value[2:] if suffix else value
-        if not DOMAIN.fullmatch(host) or '.' not in host:
-            raise ValueError('unexpected geo entry')
-        if SOURCES[name]['type'] == 'DOMAIN-SET':
-            result.append(('.' if suffix else '') + host)
-        else:
-            result.append(('DOMAIN-SUFFIX,' if suffix else 'DOMAIN,') + host)
-    return render(name.split('_')[0], url, sorted(set(result)))
+def candidate(name, spec, data, previous):
+    if 'format' not in spec:
+        return filter_shared_rules(name, data)
+    old = entries(previous)
+    rules = project(name, spec, data, old)
+    if 'overrides' in spec:
+        apply_overrides(rules, CUSTOM / spec['overrides'], spec['url'])
+    ordered = [line for line in old if line in rules] + sorted(rules.difference(old))
+    updated = re.search(rb'^# UPDATED: (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\s*$', data, re.M)
+    result = render(name.split('_')[0], spec['url'], ordered, updated[1].decode() if updated else None)
+    return filter_shared_rules(name, result)
 
 
 def crypto_union(files):
     rules = entries(files['Binance']) + entries(files['Cryptocurrency'])
-    return render('CryptoCombined', 'Binance.list + Cryptocurrency.list', list(dict.fromkeys(rules)))
-
-
-def declared_total(text, rules):
-    total = re.search(r'^# TOTAL: (\d+)\s*$', text, re.M)
-    if total and int(total[1]) != len(rules):
-        raise ValueError('incomplete file')
+    return render('CryptoCombined', 'Binance.list + Cryptocurrency.list', list(dict.fromkeys(rules)), None)
 
 
 def filter_shared_rules(name, data):
@@ -111,7 +102,7 @@ def validate(name, data, previous):
     category = name.split('_')[0]
     if text.partition('\n')[0].rstrip('\r') != '# NAME: ' + category:
         raise ValueError('unexpected name')
-    if re.search(r'[\x00-\x08\x0b\x0c\x0e-\x1f]|^\s*\[|^\s*#!|<html|/Users/|-----BEGIN', text, re.M | re.I):
+    if UNSAFE.search(text):
         raise ValueError('unexpected file format')
     rules = entries(data)
     declared_total(text, rules)
@@ -119,11 +110,15 @@ def validate(name, data, previous):
     now = set(rules)
     if not now or len(now) != len(rules) or len(now ^ old) > max(3, len(old) // 5):
         raise ValueError('empty, duplicate or excessive changes')
-    if len(now) < len(old) * 0.9 or len(now) > len(old) * 1.25:
+    small_addition = len(old) < 4 and old < now and len(now - old) == 1 and all(
+        line.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,')) for line in now - old)
+    if len(now) < len(old) * 0.9 or (len(now) > len(old) * 1.25 and not small_addition):
         raise ValueError('unexpected size change')
-    before = re.search(r'^# UPDATED: (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', previous.decode('utf-8-sig'), re.M)
-    after = re.search(r'^# UPDATED: (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', text, re.M)
-    if before and after and after[1] < before[1]:
+    tag = 'UPSTREAM-UPDATED' if 'format' in SOURCES[name] else 'UPDATED'
+    stamp = re.compile(r'^# ' + tag + r': (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', re.M)
+    before = stamp.search(previous.decode('utf-8-sig'))
+    after = stamp.search(text)
+    if before and (not after or after[1] < before[1]):
         raise ValueError('older upstream version')
     domain_set = SOURCES[name]['type'] == 'DOMAIN-SET'
     kinds = {s.split(',')[0] for s in old} if not domain_set else set()
@@ -164,6 +159,8 @@ def fetch(url):
         if response.status != 200 or urlsplit(response.url).hostname != urlsplit(url).hostname:
             raise ValueError('unexpected HTTP response')
         data = response.read(LIMIT + 1)
+        if response.length:
+            raise ValueError('incomplete or oversized response')
     if len(data) > LIMIT:
         raise ValueError('response too large')
     return data
@@ -184,33 +181,84 @@ def check_preserved(name, candidate, previous):
     print(f'::notice::{name}: upstream +{len(added)}/-{len(removed)}; retaining published rules')
 
 
-def refresh(files, sources):
-    blocked = set()
-    failures = []
+def retry_delay(error):
+    if not isinstance(error, HTTPError):
+        return 2
+    header = (error.headers or {}).get('Retry-After')
+    if not header:
+        return 2 if error.code in (500, 502, 503, 504) else None
+    if error.code not in (429, 503):
+        return None
+    try:
+        if header.isdecimal():
+            delay = int(header)
+        else:
+            delay = parsedate_to_datetime(header).timestamp() - time.time()
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return max(1, delay) if delay <= 30 else None
+
+
+def download(url):
+    try:
+        return fetch(url)
+    except (OSError, HTTPException) as exc:
+        delay = retry_delay(exc)
+        if delay is None:
+            raise
+        time.sleep(delay)
+    return fetch(url)
+
+
+def fetch_groups(sources, failures):
+    groups = defaultdict(list)
     for name, spec in sources.items():
-        url = GEO_BASE + GEO[name] + '.txt' if name in GEO else spec['url']
-        host = urlsplit(url).hostname
-        if host in blocked:
-            failures.append(name)
+        groups[spec['url']].append(name)
+    blocked = set()
+    forbidden = set()
+    for url, names in groups.items():
+        parts = urlsplit(url)
+        host = parts.hostname
+        repo = (host, *parts.path.split('/')[1:3]) if host == 'raw.githubusercontent.com' else (host,)
+        if host in blocked or repo in forbidden:
+            failures.extend(names)
             continue
         try:
-            data = fetch(url)
-            if name in GEO or spec.get('format') == 'geo':
-                data = convert_geo(name, data, url)
-            data = filter_shared_rules(name, data)
+            raw = download(url)
+        except (OSError, HTTPException, ValueError, OverflowError) as exc:
+            if isinstance(exc, HTTPError):
+                headers = exc.headers or {}
+                limited = headers.get('Retry-After') or headers.get('X-RateLimit-Remaining') == '0'
+                if exc.code == 429 or (exc.code == 403 and limited):
+                    blocked.add(host)
+                elif exc.code in (401, 403):
+                    forbidden.add(repo)
+            failures.extend(names)
+            print(f'::warning::{", ".join(names)}: {exc}; retaining previous version')
+            continue
+        for name in names:
+            yield name, raw
+
+
+def refresh(files, sources):
+    failures = []
+    for name, raw in fetch_groups(sources, failures):
+        spec = sources[name]
+        try:
+            data = candidate(name, spec, raw, files[name])
             if spec.get('preserve_rules'):
                 check_preserved(name, data, files[name])
-            else:
-                current = validate(name, data, files[name])
-                if current != set(entries(files[name])):
-                    files[name] = data
-        except (OSError, HTTPException, ValueError, OverflowError) as exc:
-            if isinstance(exc, HTTPError) and exc.code in (401, 403, 429):
-                blocked.add(host)
+                continue
+            current = validate(name, data, files[name])
+            old = set(entries(files[name]))
+            if current != old:
+                print(f'{name}: +{len(current - old)}/-{len(old - current)}')
+                files[name] = data
+        except (OSError, ValueError, OverflowError) as exc:
             failures.append(name)
             print(f'::warning::{name}: {exc}; retaining previous version')
-        if host.endswith('.pages.dev'):
-            time.sleep(1)
+    urls = {spec['url'] for spec in sources.values()}
+    print(f'Checked {len(sources) - len(failures)}/{len(sources)} lists from {len(urls)} distinct URLs')
     if failures:
         print(f'::warning::Retained {len(failures)} previous files: {", ".join(failures)}')
     return failures
@@ -232,6 +280,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--update', action='store_true')
     mode.add_argument('--check-replacements', action='store_true')
+    mode.add_argument('--check-upstreams', action='store_true')
     args = parser.parse_args()
     files = load()
     verify(files)
@@ -241,21 +290,27 @@ def main():
             sys.exit('Replacement source check failed')
         print(f'Checked {len(sources)} replacement sources')
         return
-    if not args.update:
+    if not args.update and not args.check_upstreams:
         if COMBINED.read_bytes() != crypto_union(files):
             sys.exit('CryptoCombined is stale')
         print(f'Checked {len(files)} lists and the combined finance list')
         return
     failures = refresh(files, SOURCES)
     verify(files)
+    if args.check_upstreams:
+        if failures:
+            sys.exit('Upstream check failed')
+        return
     if len(failures) == len(files):
         sys.exit('All sources unavailable')
-    for name, data in files.items():
-        (OUTPUT / SOURCES[name]['path']).write_bytes(data)
-    COMBINED.write_bytes(crypto_union(files))
+    outputs = {OUTPUT / SOURCES[name]['path']: data for name, data in files.items()}
+    outputs[COMBINED] = crypto_union(files)
+    for path, data in outputs.items():
+        if path.read_bytes() != data:
+            path.write_bytes(data)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
-            summary.write(f'已检查 {len(files)} 份规则，{len(failures)} 份沿用上版。\n\n' + ', '.join(failures) + '\n')
+            summary.write(f'上游校验通过 {len(files) - len(failures)}/{len(files)} 份，{len(failures)} 份失败沿用上版。\n\n' + ', '.join(failures) + '\n')
 
 
 if __name__ == '__main__':

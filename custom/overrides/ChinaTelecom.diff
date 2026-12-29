@@ -1,0 +1,11 @@
+# https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaTelecom/ChinaTelecom.list
++DOMAIN-SUFFIX,189cube.com
++DOMAIN-SUFFIX,189smarthome.com
++DOMAIN-SUFFIX,bestpay.cn
++DOMAIN-SUFFIX,bestpay.com.cn
++DOMAIN-SUFFIX,chinatelecomhk.com
++DOMAIN-SUFFIX,dlife.cn
++DOMAIN-SUFFIX,mnc011.mcc460.pub.3gppnetwork.org
++DOMAIN-SUFFIX,play.cn
++DOMAIN-SUFFIX,teleai.com.cn
++DOMAIN-SUFFIX,tv189.com

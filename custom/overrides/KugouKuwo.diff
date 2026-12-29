@@ -1,0 +1,16 @@
+# https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/KugouKuwo/KugouKuwo.list
++DOMAIN-SUFFIX,ads.service.kugou.com
++DOMAIN-SUFFIX,adserviceretry.kglink.cn
++DOMAIN-SUFFIX,adserviceretry.kugou.com
++DOMAIN-SUFFIX,fanxingliveshow.com
++DOMAIN-SUFFIX,kugouaudio.com
++DOMAIN-SUFFIX,kugoukid.com
++DOMAIN-SUFFIX,kugouliveshow.com
++DOMAIN-SUFFIX,kugouringtone.com
++DOMAIN-SUFFIX,kugousenior.com
++DOMAIN-SUFFIX,kugoustore.com
++DOMAIN-SUFFIX,kugouvoice.com
++DOMAIN-SUFFIX,kugouyouth.com
++IP-CIDR,112.90.228.0/24,no-resolve
++IP-CIDR,112.90.229.0/24,no-resolve
+-IP-CIDR,112.90.228.0/23,no-resolve

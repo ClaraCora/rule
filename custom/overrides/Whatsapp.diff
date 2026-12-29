@@ -1,0 +1,5 @@
+# https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/whatsapp.list
++DOMAIN,graph.facebook.com
++DOMAIN-KEYWORD,whatsapp
++DOMAIN-SUFFIX,bintray.com
++DOMAIN-SUFFIX,whatsapp.biz

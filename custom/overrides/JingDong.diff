@@ -1,0 +1,23 @@
+# https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/jd.list
++DOMAIN-SUFFIX,baitiao.cn
++DOMAIN-SUFFIX,ibaitiao.com
++DOMAIN-SUFFIX,info-insur.com
++DOMAIN-SUFFIX,jcloudwaf.com
++DOMAIN-SUFFIX,jcloudwaftest.cn
++DOMAIN-SUFFIX,jcloudwaftest.com
++DOMAIN-SUFFIX,jcloudwaftest.net
++DOMAIN-SUFFIX,jdcontent.com
++DOMAIN-SUFFIX,jdd-global.com
++DOMAIN-SUFFIX,jddtv.cn
++DOMAIN-SUFFIX,jddtv.com
++DOMAIN-SUFFIX,jdfeijing.com
++DOMAIN-SUFFIX,jdfinance.com
++DOMAIN-SUFFIX,jdfmgt.com
++DOMAIN-SUFFIX,jdsmartkf.com
++DOMAIN-SUFFIX,jdworldwide.com
++DOMAIN-SUFFIX,shlsyb.com
++DOMAIN-SUFFIX,tjjt360.com
++DOMAIN-SUFFIX,wanggou.com
++DOMAIN-SUFFIX,yhcdn.cn
++DOMAIN-SUFFIX,yihaomall.com
++DOMAIN-SUFFIX,yixun.com

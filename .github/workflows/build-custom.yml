@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   check:
+    timeout-minutes: 30
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -25,7 +26,8 @@ jobs:
           persist-credentials: false
       - run: python3 -B scripts/test_sync.py && python3 -B scripts/sync_custom.py
       - run: cd snapshot/2026-12-18 && sha256sum -c SHA256SUMS
-      - run: python3 -B scripts/sync_custom.py --check-replacements
+      - name: 检查全量上游并试算分流
+        run: python3 -B scripts/sync_custom.py --check-upstreams
   update:
     if: github.event_name != 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

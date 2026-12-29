@@ -1,4 +1,5 @@
 import csv
+import ipaddress
 import json
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -24,9 +25,18 @@ def check_routes(root, sources, files, combined):
         lookups[name] = ('RULE-SET', (root / 'Local' / (name + '.list')).read_bytes())
     expected = json.loads(Path(__file__).with_name('cases.json').read_text())
     remaining = set(expected)
+    addresses = {}
+    for host in expected:
+        try:
+            addresses[host] = ipaddress.ip_address(host)
+        except ValueError:
+            continue
     seen = set()
     with (root / 'Local/PublicRules.inc').open() as f:
         for kind, value, policy, *_ in csv.reader(f):
+            if kind == 'FINAL':
+                remaining = {host for host in remaining if expected[host] != value}
+                break
             if kind == 'RULE-SET' and value == 'LAN':
                 continue
             if kind in ('RULE-SET', 'DOMAIN-SET'):
@@ -47,16 +57,19 @@ def check_routes(root, sources, files, combined):
                 else:
                     test, _, pattern = rule.partition(',')
                     test = test.upper()
-                if not test.startswith('DOMAIN'):
+                if test in ('IP-CIDR', 'IP-CIDR6'):
+                    network = ipaddress.ip_network(pattern.partition(',')[0], strict=False)
+                    hits = [h for h in addresses.keys() & remaining if addresses[h] in network]
+                elif test.startswith('DOMAIN'):
+                    hits = [h for h in remaining - addresses.keys() if matches(h, test, pattern)]
+                else:
                     continue
-                for host in tuple(remaining):
-                    if not matches(host, test, pattern):
-                        continue
+                for host in hits:
                     if expected[host] != policy:
                         raise ValueError(f'route changed for {host}: {policy}')
                     remaining.remove(host)
     if remaining:
-        raise ValueError(f'no matching domain rules for {sorted(remaining)}')
+        raise ValueError(f'no matching rules for {sorted(remaining)}')
     local_or_merged = ('Threads', 'TestFlight', 'Binance', 'Cryptocurrency')
     unused = {base + sources[name]['path'] for name in local_or_merged}
     if lookups.keys() - seen != unused:

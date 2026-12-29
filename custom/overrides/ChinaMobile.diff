@@ -1,0 +1,16 @@
+# https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/chinamobile.list
++DOMAIN-SUFFIX,10086kuaixiu.com
++DOMAIN-SUFFIX,12530.com
++DOMAIN-SUFFIX,cmccb2b.com
++DOMAIN-SUFFIX,cmdcl.cn
++DOMAIN-SUFFIX,lovev.cn
++DOMAIN-SUFFIX,lovev.com
++DOMAIN-SUFFIX,migucc.cn
++DOMAIN-SUFFIX,migucdn.cn
++DOMAIN-SUFFIX,migufm.com
++DOMAIN-SUFFIX,migugk.com
++DOMAIN-SUFFIX,migutv.com
++DOMAIN-SUFFIX,miguvideo.com.cn
++DOMAIN-SUFFIX,monternet.com
++DOMAIN-SUFFIX,warmchina121.com
++IP-CIDR,117.161.2.5/32,no-resolve

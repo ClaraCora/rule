@@ -1,0 +1,11 @@
+# https://raw.githubusercontent.com/666OS/rules/geo/site/github.txt
++DOMAIN,copilot-proxy.githubusercontent.com
++DOMAIN,copilot-workspace.githubnext.com
++DOMAIN-KEYWORD,github
++DOMAIN-SUFFIX,github-atom-io-herokuapp-com.freetls.fastly.net
++DOMAIN-SUFFIX,github-avatars.oss-cn-hongkong.aliyuncs.com
++DOMAIN-SUFFIX,github-cloud.s3.amazonaws.com
++DOMAIN-SUFFIX,github1s.com
++DOMAIN-SUFFIX,rawgit.com
++DOMAIN-SUFFIX,rawgithub.com
++DOMAIN-SUFFIX,sourcegraph.com

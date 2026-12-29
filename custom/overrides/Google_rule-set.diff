@@ -1,0 +1,5 @@
+# https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Google/Google.list
++DOMAIN-KEYWORD,googlesource
+-IP-CIDR,172.110.32.0/21,no-resolve
+-IP-CIDR,216.73.80.0/20,no-resolve
+-PROCESS-NAME,BackupandSync

@@ -1,0 +1,5 @@
+# https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/binance.list
++DOMAIN-SUFFIX,appsflayer.com
++DOMAIN-SUFFIX,bnappzh.co
++DOMAIN-SUFFIX,bnbzh.ac
+-DOMAIN-SUFFIX,binancefuture.com

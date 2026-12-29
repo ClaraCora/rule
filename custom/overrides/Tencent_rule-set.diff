@@ -1,0 +1,5 @@
+# https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Tencent/Tencent_All_No_Resolve.list
++IP-CIDR,103.7.28.0/24,no-resolve
++IP-CIDR,103.7.29.0/24,no-resolve
++IP-CIDR,103.7.30.0/24,no-resolve
++IP-CIDR,103.7.31.0/24,no-resolve

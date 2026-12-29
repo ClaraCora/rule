@@ -1,0 +1,23 @@
+# https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/WeChat/WeChat.list
++IP-CIDR,101.32.104.4/32,no-resolve
++IP-CIDR,101.32.104.41/32,no-resolve
++IP-CIDR,101.32.104.56/32,no-resolve
++IP-CIDR,101.32.118.25/32,no-resolve
++IP-CIDR,101.32.133.16/32,no-resolve
++IP-CIDR,101.32.133.209/32,no-resolve
++IP-CIDR,101.32.133.53/32,no-resolve
++IP-CIDR,129.226.107.244/32,no-resolve
++IP-CIDR,129.226.3.47/32,no-resolve
+-DOMAIN-SUFFIX,iot-tencent.com
+-DOMAIN-SUFFIX,lbs.gtimg.com
+-DOMAIN-SUFFIX,map.qq.com
+-DOMAIN-SUFFIX,up-hl.3g.qq.com
+-DOMAIN-SUFFIX,vweixinthumb.tc.qq.com
+-DOMAIN-SUFFIX,wechatos.net
+-DOMAIN-SUFFIX,wx.gtimg.com
+-DOMAIN-SUFFIX,wx.qq.com
+-DOMAIN-SUFFIX,wxs.qq.com
+-DOMAIN-SUFFIX,yun-hl.3g.qq.com
+-IP-CIDR,111.30.160.0/20,no-resolve
+-IP-CIDR,112.53.11.0/24,no-resolve
+-IP-CIDR,112.53.20.0/24,no-resolve
