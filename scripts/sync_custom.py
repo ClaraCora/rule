@@ -42,7 +42,7 @@ def render(name, source, lines):
     return ('\n'.join([f'# NAME: {name}', f'# SOURCE: {source}', f'# TOTAL: {len(lines)}', *lines]) + '\n').encode()
 
 
-def convert_geo(name, data):
+def convert_geo(name, data, url):
     result = []
     for value in entries(data):
         suffix = value.startswith('+.')
@@ -53,7 +53,7 @@ def convert_geo(name, data):
             result.append(('.' if suffix else '') + host)
         else:
             result.append(('DOMAIN-SUFFIX,' if suffix else 'DOMAIN,') + host)
-    return render(name.split('_')[0], GEO_BASE + GEO[name] + '.txt', sorted(set(result)))
+    return render(name.split('_')[0], url, sorted(set(result)))
 
 
 def crypto_union(files):
@@ -173,10 +173,21 @@ def load():
     return {k: (OUTPUT / spec['path']).read_bytes() for k, spec in SOURCES.items()}
 
 
-def refresh(files):
+def check_preserved(name, candidate, previous):
+    validate(name, candidate, candidate)
+    incoming, published = entries(candidate), entries(previous)
+    if incoming == published:
+        print(f'{name}: upstream matches current rules')
+        return
+    added = set(incoming) - set(published)
+    removed = set(published) - set(incoming)
+    print(f'::notice::{name}: upstream +{len(added)}/-{len(removed)}; retaining published rules')
+
+
+def refresh(files, sources):
     blocked = set()
     failures = []
-    for name, spec in SOURCES.items():
+    for name, spec in sources.items():
         url = GEO_BASE + GEO[name] + '.txt' if name in GEO else spec['url']
         host = urlsplit(url).hostname
         if host in blocked:
@@ -184,12 +195,15 @@ def refresh(files):
             continue
         try:
             data = fetch(url)
-            if name in GEO:
-                data = convert_geo(name, data)
+            if name in GEO or spec.get('format') == 'geo':
+                data = convert_geo(name, data, url)
             data = filter_shared_rules(name, data)
-            current = validate(name, data, files[name])
-            if current != set(entries(files[name])):
-                files[name] = data
+            if spec.get('preserve_rules'):
+                check_preserved(name, data, files[name])
+            else:
+                current = validate(name, data, files[name])
+                if current != set(entries(files[name])):
+                    files[name] = data
         except (OSError, HTTPException, ValueError, OverflowError) as exc:
             if isinstance(exc, HTTPError) and exc.code in (401, 403, 429):
                 blocked.add(host)
@@ -215,16 +229,24 @@ def verify(files):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--update', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--update', action='store_true')
+    mode.add_argument('--check-replacements', action='store_true')
     args = parser.parse_args()
     files = load()
     verify(files)
+    if args.check_replacements:
+        sources = {name: spec for name, spec in SOURCES.items() if spec.get('preserve_rules')}
+        if not sources or refresh(files, sources):
+            sys.exit('Replacement source check failed')
+        print(f'Checked {len(sources)} replacement sources')
+        return
     if not args.update:
         if COMBINED.read_bytes() != crypto_union(files):
             sys.exit('CryptoCombined is stale')
         print(f'Checked {len(files)} lists and the combined finance list')
         return
-    failures = refresh(files)
+    failures = refresh(files, SOURCES)
     verify(files)
     if len(failures) == len(files):
         sys.exit('All sources unavailable')

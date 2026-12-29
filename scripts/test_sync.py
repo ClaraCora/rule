@@ -8,12 +8,13 @@ import sync_custom as sync
 class SyncTests(unittest.TestCase):
     def test_geo(self):
         data = b'client.example.org\n+.example.net\n'
-        self.assertEqual(sync.entries(sync.convert_geo('Cryptocurrency', data)),
+        url = 'https://example.org/geo.txt'
+        self.assertEqual(sync.entries(sync.convert_geo('Cryptocurrency', data, url)),
                          ['DOMAIN,client.example.org', 'DOMAIN-SUFFIX,example.net'])
-        self.assertEqual(sync.entries(sync.convert_geo('Cloudflare_domain-set', data)),
+        self.assertEqual(sync.entries(sync.convert_geo('Cloudflare_domain-set', data, url)),
                          ['.example.net', 'client.example.org'])
         with self.assertRaises(ValueError):
-            sync.convert_geo('Cryptocurrency', b'regex:.*')
+            sync.convert_geo('Cryptocurrency', b'regex:.*', url)
 
     def test_reject_invalid(self):
         previous = (sync.ARCHIVE / 'TestFlight.list').read_bytes()
@@ -24,7 +25,9 @@ class SyncTests(unittest.TestCase):
                 sync.validate('TestFlight', data, previous)
 
     def test_host_backoff(self):
-        sources = {n: sync.SOURCES[n] for n in ('LinkedIn', 'Threads', 'Speedtest')}
+        sources = {n: {**sync.SOURCES[n], 'url': f'https://example.org/{n}.list'}
+                   for n in ('LinkedIn', 'Threads')}
+        sources['Speedtest'] = {**sync.SOURCES['Speedtest'], 'url': 'https://example.net/Speedtest.list'}
         files = {n: (sync.ARCHIVE / (n + '.list')).read_bytes() for n in sources}
         before = files.copy()
         for code in (403, 429):
@@ -32,9 +35,23 @@ class SyncTests(unittest.TestCase):
             with self.subTest(code=code), patch.object(sync, 'SOURCES', sources), \
                     patch.object(sync.time, 'sleep'), patch('builtins.print'), \
                     patch.object(sync, 'fetch', side_effect=[error, files['Speedtest']]) as fetch:
-                self.assertEqual(sync.refresh(files), ['LinkedIn', 'Threads'])
+                self.assertEqual(sync.refresh(files, sources), ['LinkedIn', 'Threads'])
                 self.assertEqual(fetch.call_count, 2)
                 self.assertEqual(files, before)
+
+    def test_preserve_replacement(self):
+        name = 'Threads'
+        source = {name: sync.SOURCES[name]}
+        published = (sync.ARCHIVE / (name + '.list')).read_bytes()
+        files = {name: published}
+        with patch.object(sync, 'fetch', return_value=b'+.threads.com\n+.threads.example\n'), \
+                patch('builtins.print') as print_status:
+            self.assertEqual(sync.refresh(files, source), [])
+            self.assertEqual(files[name], published)
+            self.assertIn('upstream +1/-1', print_status.call_args.args[0])
+        with patch.object(sync, 'fetch', return_value=b'<html>'), patch('builtins.print'):
+            self.assertEqual(sync.refresh(files, source), [name])
+            self.assertEqual(files[name], published)
 
     def test_routes(self):
         files = sync.load()

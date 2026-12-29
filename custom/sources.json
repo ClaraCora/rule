@@ -2,12 +2,14 @@
   "AdobeActivation": {
     "path": "Services/AdobeActivation.list",
     "type": "RULE-SET",
-    "url": "https://rule-26r.pages.dev/data/_shared/artifacts/AdobeActivation_rules_adf550f17d6ea6b5.list"
+    "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/AdobeActivation/AdobeActivation.list",
+    "preserve_rules": true
   },
   "Emby": {
     "path": "Media/Emby.list",
     "type": "RULE-SET",
-    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Emby_rules_0f60747f7dee9047.list"
+    "url": "https://raw.githubusercontent.com/666OS/rules/release/surge/Emby.txt",
+    "preserve_rules": true
   },
   "DomesticAI": {
     "path": "AI/DomesticAI.list",
@@ -32,42 +34,52 @@
   "Instagram": {
     "path": "Social/Instagram.list",
     "type": "RULE-SET",
-    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Instagram_rules_7a25b214a1a8549b.list"
+    "url": "https://raw.githubusercontent.com/666OS/rules/release/surge/Instagram.txt",
+    "preserve_rules": true
   },
   "Twitter": {
     "path": "Social/Twitter.list",
     "type": "RULE-SET",
-    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Twitter_rules_0924ca0971e18745.list"
+    "url": "https://raw.githubusercontent.com/666OS/rules/release/surge/Twitter.txt",
+    "preserve_rules": true
   },
   "Facebook": {
     "path": "Social/Facebook.list",
     "type": "RULE-SET",
-    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Facebook_rules_d466caed63d7550c.list"
+    "url": "https://raw.githubusercontent.com/666OS/rules/release/surge/Facebook.txt",
+    "preserve_rules": true
   },
   "Discord": {
     "path": "Social/Discord.list",
     "type": "RULE-SET",
-    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Discord_rules_cab38c2c0b331080.list"
+    "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Discord/Discord.list",
+    "preserve_rules": true
   },
   "Reddit": {
     "path": "Social/Reddit.list",
     "type": "RULE-SET",
-    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Reddit_rules_983861b08fa5afe8.list"
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.list",
+    "format": "geo",
+    "preserve_rules": true
   },
   "LinkedIn": {
     "path": "Social/LinkedIn.list",
     "type": "RULE-SET",
-    "url": "https://rule-26r.pages.dev/data/_shared/artifacts/LinkedIn_rules_633c4fe769c8a1a3.list"
+    "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/LinkedIn/LinkedIn.list",
+    "preserve_rules": true
   },
   "Threads": {
     "path": "Social/Threads.list",
     "type": "RULE-SET",
-    "url": "https://rule-26r.pages.dev/data/_shared/artifacts/Threads_rules_596e129ebf2b0667.list"
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/threads.list",
+    "format": "geo",
+    "preserve_rules": true
   },
   "Snap": {
     "path": "Social/Snap.list",
     "type": "RULE-SET",
-    "url": "https://magicrule.pages.dev/data/_shared/artifacts/Snap_rules_2ddd895d7799982b.list"
+    "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Snap/Snap.list",
+    "preserve_rules": true
   },
   "Pinterest": {
     "path": "Social/Pinterest.list",
