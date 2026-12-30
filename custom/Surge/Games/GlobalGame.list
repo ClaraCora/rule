@@ -1,10 +1,6 @@
 # NAME: GlobalGame
-# AUTHOR: MagicRule
-# REPO: https://magicrule.pages.dev/
-# UPDATED: 2026-11-28 18:20:43
-# DOMAIN: 97
-# DOMAIN-SUFFIX: 787
-
+# SOURCE: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games-!cn.list
+# TOTAL: 885
 DOMAIN,a.ppy.sh
 DOMAIN,a4e8s8k3.map2.ssl.hwcdn.net
 DOMAIN,alibaba.cdn.steampipe.steamcontent.com
@@ -889,3 +885,4 @@ DOMAIN-SUFFIX,zenlesszonezero.com
 DOMAIN-SUFFIX,zynga.com
 DOMAIN-SUFFIX,zyngaplayersupport.com
 DOMAIN-SUFFIX,zyngapoker.com
+DOMAIN-SUFFIX,starrails.com
