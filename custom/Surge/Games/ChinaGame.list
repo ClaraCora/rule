@@ -1,10 +1,6 @@
 # NAME: ChinaGame
-# AUTHOR: MagicRule
-# REPO: https://magicrule.pages.dev/
-# UPDATED: 2026-12-02 01:05:45
-# DOMAIN: 2
-# DOMAIN-SUFFIX: 309
-
+# SOURCE: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games-cn.list
+# TOTAL: 313
 DOMAIN,end-api.shallow.ink
 DOMAIN,end.shallow.ink
 DOMAIN-SUFFIX,123u.com
@@ -316,3 +312,5 @@ DOMAIN-SUFFIX,zjshulong.com
 DOMAIN-SUFFIX,zt-g.com
 DOMAIN-SUFFIX,ztgame.com
 DOMAIN-SUFFIX,zx.com
+DOMAIN-SUFFIX,hyhudong.com
+DOMAIN-SUFFIX,manjuu.com
