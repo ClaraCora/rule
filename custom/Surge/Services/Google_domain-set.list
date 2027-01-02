@@ -1,10 +1,6 @@
 # NAME: Google
-# AUTHOR: MagicRule
-# REPO: https://magicrule.pages.dev
-# UPDATED: 2026-12-17 12:56:53
-# DOMAIN: 247
-# DOMAIN-SUFFIX: 902
-
+# SOURCE: https://raw.githubusercontent.com/666OS/rules/geo/site/google.txt
+# TOTAL: 1166
 2mdn-cn.net
 2mdn.net
 admob-cn.com
@@ -1154,3 +1150,20 @@ www.recaptcha.net
 .xplr.co
 .zukunftswerkstatt.de
 .zynamics.com
+.adsbygoogle.com
+.google.ai
+.googlegroups.com
+.youtube.co.it
+.youtube.co.me
+.youtube.co.ni
+.youtube.co.nl
+.youtube.co.rs
+.youtube.com.cy
+.youtube.com.kh
+.youtube.ec
+.youtube.hn
+.youtube.id
+.youtube.li
+.youtubebrandcast.com
+.youtubemusic.com
+.youtubetv.com

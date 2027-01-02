@@ -1,13 +1,6 @@
 # NAME: TikTok
-# AUTHOR: MagicRule
-# REPO: https://magicrule.pages.dev
-# UPDATED: 2026-11-28 18:27:32
-# DOMAIN: 9
-# DOMAIN-SUFFIX: 52
-# DOMAIN-KEYWORD: 4
-# USER-AGENT: 1
-# PROCESS-NAME: 1
-
+# SOURCE: https://raw.githubusercontent.com/666OS/rules/geo/site/tiktok.txt
+# TOTAL: 71
 DOMAIN,lf16-effectcdn.byteeffecttos-g.com
 DOMAIN,lf16-pkgcdn.pitaya-clientai.com
 DOMAIN,p16-tiktok-dm-sticker-sign-sg.ibyteimg.com
@@ -75,3 +68,7 @@ DOMAIN-KEYWORD,tiktok
 DOMAIN-KEYWORD,tiktokcdn
 USER-AGENT,TikTok*
 PROCESS-NAME,com.zhiliaoapp.musically
+DOMAIN-SUFFIX,ads-api.tiktok.com
+DOMAIN-SUFFIX,ads-sg.tiktok.com
+DOMAIN-SUFFIX,ads.tiktok.com
+DOMAIN-SUFFIX,analytics-sg.tiktok.com

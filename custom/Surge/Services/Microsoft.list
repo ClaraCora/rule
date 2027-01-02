@@ -1,13 +1,6 @@
 # NAME: Microsoft
-# AUTHOR: MagicRule
-# REPO: https://magicrule.pages.dev
-# UPDATED: 2026-11-28 18:20:50
-# DOMAIN: 125
-# DOMAIN-SUFFIX: 784
-# DOMAIN-KEYWORD: 4
-# USER-AGENT: 3
-# PROCESS-NAME: 2
-
+# SOURCE: https://raw.githubusercontent.com/666OS/rules/geo/site/microsoft.txt
+# TOTAL: 918
 DOMAIN,aurora-customization-usw2.lithium.com
 DOMAIN,az764295.vo.msecnd.net
 DOMAIN,azure.microsoft.com
@@ -31,7 +24,6 @@ DOMAIN,copilot-workspace.githubnext.com
 DOMAIN,copilotprodattachments.blob.core.windows.net
 DOMAIN,crl.microsoft.com
 DOMAIN,ctldl.windowsupdate.com
-DOMAIN,dc.applicationinsights.azure.com
 DOMAIN,dc.services.visualstudio.com
 DOMAIN,default.exp-tas.com
 DOMAIN,developer.microsoft.com
@@ -58,7 +50,6 @@ DOMAIN,itacademy.download.prss.microsoft.com
 DOMAIN,itacademyuat.download.prss.microsoft.com
 DOMAIN,lex.download.prss.microsoft.com
 DOMAIN,lexuat.download.prss.microsoft.com
-DOMAIN,live.applicationinsights.azure.com
 DOMAIN,location.microsoft.com
 DOMAIN,mbs.download.prss.microsoft.com
 DOMAIN,mpnbenefits.download.prss.microsoft.com
@@ -435,7 +426,6 @@ DOMAIN-SUFFIX,ie9.com
 DOMAIN-SUFFIX,imaginecup.pl
 DOMAIN-SUFFIX,img-prod-cms-rt-microsoft-com.akamaized.net
 DOMAIN-SUFFIX,img-s-msn-com.akamaized.net
-DOMAIN-SUFFIX,in.applicationinsights.azure.com
 DOMAIN-SUFFIX,ingads.com
 DOMAIN-SUFFIX,insiderdevtour.com
 DOMAIN-SUFFIX,internetexplorer.co
@@ -926,3 +916,6 @@ USER-AGENT,OneDrive*
 USER-AGENT,OneDriveiOSApp*
 PROCESS-NAME,OneDrive
 PROCESS-NAME,OneDriveUpdater
+DOMAIN-SUFFIX,applicationinsights.azure.com
+DOMAIN-SUFFIX,azurecr.io
+DOMAIN-SUFFIX,int-azure-api.net

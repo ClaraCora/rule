@@ -1,6 +1,6 @@
 # NAME: CryptoCombined
 # SOURCE: Binance.list + Cryptocurrency.list
-# TOTAL: 251
+# TOTAL: 252
 DOMAIN,zftksc.cdn-settings.appsflyersdk.com
 DOMAIN,zftksc.launches.appsflyersdk.com
 DOMAIN-SUFFIX,appsflayer.com
@@ -252,3 +252,4 @@ DOMAIN-SUFFIX,zb.com
 DOMAIN-SUFFIX,zb.io
 DOMAIN-SUFFIX,zb.live
 DOMAIN-SUFFIX,zklighter.elliot.ai
+DOMAIN-SUFFIX,nano.org
